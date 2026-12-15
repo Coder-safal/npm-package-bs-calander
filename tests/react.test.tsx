@@ -4,17 +4,53 @@ import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useBSCalendar, type UseBSCalendarOptions } from '../src/react';
-import { addBSDays, bsDateKey, bsToAd, extendCalendarData, getBSWeekday, MAX_BS_DATE, MIN_BS_DATE } from '../src/core/index';
+import {
+  addBSDays,
+  bsDateKey,
+  bsToAd,
+  extendCalendarData,
+  getBSWeekday,
+  MAX_BS_DATE,
+  MIN_BS_DATE,
+} from '../src/core/index';
 
 afterEach(cleanup);
 const initial = { year: 2082, month: 1, day: 1 };
 
 function Calendar(props: UseBSCalendarOptions) {
   const calendar = useBSCalendar({ defaultValue: initial, ...props });
-  return <section><button {...calendar.getPreviousMonthProps()}>Previous</button><h2 aria-live="polite">{calendar.monthLabel}</h2><button {...calendar.getNextMonthProps()}>Next</button>
-    <div {...calendar.getGridProps()}><div role="row">{calendar.weekdays.map(day => <span role="columnheader" key={day.weekday}>{day.label}</span>)}</div>
-      {calendar.weeks.map((week, index) => <div role="row" key={index}>{week.map((day, col) => day ? <button {...calendar.getDayProps(day)} key={day.key} data-key={day.key}>{day.label}</button> : <span role="gridcell" aria-disabled="true" key={col} />)}</div>)}
-    </div><output data-testid="selection">{calendar.selected ? bsDateKey(calendar.selected, props.calendarData) : 'empty'}</output></section>;
+  return (
+    <section>
+      <button {...calendar.getPreviousMonthProps()}>Previous</button>
+      <h2 aria-live="polite">{calendar.monthLabel}</h2>
+      <button {...calendar.getNextMonthProps()}>Next</button>
+      <div {...calendar.getGridProps()}>
+        <div role="row">
+          {calendar.weekdays.map(day => (
+            <span role="columnheader" key={day.weekday}>
+              {day.label}
+            </span>
+          ))}
+        </div>
+        {calendar.weeks.map((week, index) => (
+          <div role="row" key={index}>
+            {week.map((day, col) =>
+              day ? (
+                <button {...calendar.getDayProps(day)} key={day.key} data-key={day.key}>
+                  {day.label}
+                </button>
+              ) : (
+                <span role="gridcell" aria-disabled="true" key={col} />
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+      <output data-testid="selection">
+        {calendar.selected ? bsDateKey(calendar.selected, props.calendarData) : 'empty'}
+      </output>
+    </section>
+  );
 }
 const dateCell = (key: string) => document.querySelector<HTMLButtonElement>(`[data-key="${key}"]`)!;
 
@@ -22,7 +58,10 @@ describe('headless calendar', () => {
   it('navigates and selects appended/prepended years using custom data and localized labels', async () => {
     // Synthetic fixtures only; not verified historical/future month lengths.
     const months = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30];
-    const calendarData = extendCalendarData([{ year: 1999, months }, { year: 2091, months }]);
+    const calendarData = extendCalendarData([
+      { year: 1999, months },
+      { year: 2091, months },
+    ]);
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<Calendar calendarData={calendarData} defaultValue={MAX_BS_DATE} onChange={onChange} />);
@@ -46,7 +85,8 @@ describe('headless calendar', () => {
   it('honors min/max, disabled dates and programmatic navigation in extended years', () => {
     const months = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30];
     const calendarData = extendCalendarData([{ year: 2091, months }]);
-    const min = { year: 2091, month: 1, day: 1 }, max = { ...min, day: 3 };
+    const min = { year: 2091, month: 1, day: 1 },
+      max = { ...min, day: 3 };
     const { result } = renderHook(() => useBSCalendar({ calendarData, min, max, disabledDates: [{ ...min, day: 2 }] }));
     expect(result.current.visibleMonth).toEqual({ year: 2091, month: 1 });
     expect(result.current.canGoToNextMonth).toBe(false);
@@ -124,7 +164,14 @@ describe('headless calendar', () => {
   it('prevents disabled pointer, keyboard and programmatic selection', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Calendar onChange={onChange} min={initial} max={{ ...initial, day: 10 }} disabledDates={[{ ...initial, day: 2 }]} />);
+    render(
+      <Calendar
+        onChange={onChange}
+        min={initial}
+        max={{ ...initial, day: 10 }}
+        disabledDates={[{ ...initial, day: 2 }]}
+      />,
+    );
     const disabled = dateCell('2082-01-02');
     await user.click(disabled);
     await user.keyboard('{Enter} ');
@@ -167,33 +214,52 @@ describe('headless calendar', () => {
   });
 
   it('supports predicate-disabled Saturdays and preserves click selection while navigating', () => {
-    const { result } = renderHook(() => useBSCalendar({ defaultValue: initial, disabledDates: date => bsToAd(date).getUTCDay() === 6 }));
+    const { result } = renderHook(() =>
+      useBSCalendar({ defaultValue: initial, disabledDates: date => bsToAd(date).getUTCDay() === 6 }),
+    );
     const saturday = addBSDays(initial, 5);
     expect(getBSWeekday(saturday)).toBe(6);
     act(() => expect(result.current.selectDate(saturday)).toBe(false));
-    act(() => { result.current.goToNextMonth(); });
+    act(() => {
+      result.current.goToNextMonth();
+    });
     expect(result.current.selected).toEqual(initial);
     expect(result.current.visibleMonth).toEqual({ year: 2082, month: 2 });
   });
 
-  it.each([false, true])('hydrates server markup without mismatches or focus stealing (extension: %s)', async extended => {
-    const container = document.createElement('div');
-    document.body.append(container);
-    const date = extended ? { year: 2091, month: 1, day: 1 } : initial;
-    const props = {
-      defaultValue: date, today: date, locale: 'ne' as const,
-      ...(extended ? { calendarData: extendCalendarData([{ year: 2091, months: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] }]) } : {}),
-    };
-    container.innerHTML = renderToString(<Calendar {...props} />);
-    const before = container.innerHTML;
-    const errors: unknown[] = [];
-    let root: ReturnType<typeof hydrateRoot>;
-    const clientProps = JSON.parse(JSON.stringify(props)) as typeof props;
-    await act(async () => { root = hydrateRoot(container, <Calendar {...clientProps} />, { onRecoverableError: error => errors.push(error) }); });
-    expect(errors).toEqual([]);
-    expect(container.innerHTML).toBe(before);
-    expect(document.activeElement).toBe(document.body);
-    act(() => root!.unmount());
-    container.remove();
-  });
+  it.each([false, true])(
+    'hydrates server markup without mismatches or focus stealing (extension: %s)',
+    async extended => {
+      const container = document.createElement('div');
+      document.body.append(container);
+      const date = extended ? { year: 2091, month: 1, day: 1 } : initial;
+      const props = {
+        defaultValue: date,
+        today: date,
+        locale: 'ne' as const,
+        ...(extended
+          ? {
+              calendarData: extendCalendarData([
+                { year: 2091, months: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
+              ]),
+            }
+          : {}),
+      };
+      container.innerHTML = renderToString(<Calendar {...props} />);
+      const before = container.innerHTML;
+      const errors: unknown[] = [];
+      let root: ReturnType<typeof hydrateRoot>;
+      const clientProps = JSON.parse(JSON.stringify(props)) as typeof props;
+      await act(async () => {
+        root = hydrateRoot(container, <Calendar {...clientProps} />, {
+          onRecoverableError: error => errors.push(error),
+        });
+      });
+      expect(errors).toEqual([]);
+      expect(container.innerHTML).toBe(before);
+      expect(document.activeElement).toBe(document.body);
+      act(() => root!.unmount());
+      container.remove();
+    },
+  );
 });

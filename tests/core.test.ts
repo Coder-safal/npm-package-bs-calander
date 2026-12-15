@@ -1,9 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adToBs, addBSDays, addBSMonths, BSCalendarError, BS_MONTH_DAYS, bsToAd, bsToDayOffset,
-  compareBS, createBSDate, dayOffsetToBS, daysInBSMonth, formatBS, formatBSMonth,
-  getBSMonthGrid, getBSWeekday, getWeekdays, isDateDisabled, isValidBSDate,
-  MAX_AD_DATE, MAX_BS_DATE, MIN_AD_DATE, MIN_BS_DATE, SUPPORTED_DAYS, toDevanagari, toLatinDigits,
+  adToBs,
+  addBSDays,
+  addBSMonths,
+  BSCalendarError,
+  BS_MONTH_DAYS,
+  bsToAd,
+  bsToDayOffset,
+  compareBS,
+  createBSDate,
+  dayOffsetToBS,
+  daysInBSMonth,
+  formatBS,
+  formatBSMonth,
+  getBSMonthGrid,
+  getBSWeekday,
+  getWeekdays,
+  isDateDisabled,
+  isValidBSDate,
+  MAX_AD_DATE,
+  MAX_BS_DATE,
+  MIN_AD_DATE,
+  MIN_BS_DATE,
+  SUPPORTED_DAYS,
+  toDevanagari,
+  toLatinDigits,
 } from '../src/core/index';
 
 describe('calendar data and conversions', () => {
@@ -23,7 +44,11 @@ describe('calendar data and conversions', () => {
     for (let offset = 0; offset < SUPPORTED_DAYS; offset++) {
       const bs = dayOffsetToBS(offset);
       const ad = bsToAd(bs);
-      if (ad.getTime() !== previous + 86_400_000 || bsToDayOffset(adToBs(ad)) !== offset || bsToDayOffset(adToBs(ad.toISOString().slice(0, 10))) !== offset) {
+      if (
+        ad.getTime() !== previous + 86_400_000 ||
+        bsToDayOffset(adToBs(ad)) !== offset ||
+        bsToDayOffset(adToBs(ad.toISOString().slice(0, 10))) !== offset
+      ) {
         throw new Error(`Conversion mismatch at ${JSON.stringify(bs)}`);
       }
       previous = ad.getTime();
@@ -55,13 +80,35 @@ describe('calendar data and conversions', () => {
     expect(bsToAd(MIN_BS_DATE).getUTCHours()).toBe(0);
   });
 
-  it.each(['2025-02-29', '2024-02-30', '2025-00-01', '2025-13-01', '2025-04-00', '2025-4-14', '2025-04-14T00:00:00Z', 'bad'])('rejects invalid AD input %s', input => {
+  it.each([
+    '2025-02-29',
+    '2024-02-30',
+    '2025-00-01',
+    '2025-13-01',
+    '2025-04-00',
+    '2025-4-14',
+    '2025-04-14T00:00:00Z',
+    'bad',
+  ])('rejects invalid AD input %s', input => {
     expect(() => adToBs(input)).toThrow(BSCalendarError);
-    try { adToBs(input); } catch (error) { expect((error as BSCalendarError).code).toBe('INVALID_DATE'); }
+    try {
+      adToBs(input);
+    } catch (error) {
+      expect((error as BSCalendarError).code).toBe('INVALID_DATE');
+    }
   });
 
   it('rejects invalid, fractional and out-of-range dates', () => {
-    for (const date of [{ year: 1999, month: 1, day: 1 }, { year: 2091, month: 1, day: 1 }, { year: 2082, month: 0, day: 1 }, { year: 2082, month: 13, day: 1 }, { year: 2082, month: 1, day: 0 }, { year: 2082, month: 1, day: 32 }, { year: 2082.5, month: 1, day: 1 }, { year: 2082, month: 1, day: NaN }]) {
+    for (const date of [
+      { year: 1999, month: 1, day: 1 },
+      { year: 2091, month: 1, day: 1 },
+      { year: 2082, month: 0, day: 1 },
+      { year: 2082, month: 13, day: 1 },
+      { year: 2082, month: 1, day: 0 },
+      { year: 2082, month: 1, day: 32 },
+      { year: 2082.5, month: 1, day: 1 },
+      { year: 2082, month: 1, day: NaN },
+    ]) {
       expect(isValidBSDate(date)).toBe(false);
       expect(() => bsToAd(date)).toThrow(BSCalendarError);
     }
@@ -104,8 +151,16 @@ describe('formatting and month grids', () => {
       expect(grid.flat().filter(day => !day?.isOutsideMonth)).toHaveLength(daysInBSMonth(date.year, date.month));
       expect(getWeekdays('ne', weekStartsOn)[0]!.weekday).toBe(weekStartsOn);
     }
-    expect(getBSMonthGrid(MIN_BS_DATE).flat().filter(day => day === null).length).toBeGreaterThan(0);
-    expect(getBSMonthGrid(MAX_BS_DATE).flat().filter(day => day === null).length).toBeGreaterThan(0);
+    expect(
+      getBSMonthGrid(MIN_BS_DATE)
+        .flat()
+        .filter(day => day === null).length,
+    ).toBeGreaterThan(0);
+    expect(
+      getBSMonthGrid(MAX_BS_DATE)
+        .flat()
+        .filter(day => day === null).length,
+    ).toBeGreaterThan(0);
     expect(() => getBSMonthGrid(date, { min: MAX_BS_DATE, max: MIN_BS_DATE })).toThrow(BSCalendarError);
   });
   it('applies inclusive constraints, arrays, and disabled predicates', () => {

@@ -1,6 +1,13 @@
 /** Months are 1–12. Dates contain no time or timezone. */
-export interface BSDate { readonly year: number; readonly month: number; readonly day: number }
-export interface BSMonth { readonly year: number; readonly month: number }
+export interface BSDate {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}
+export interface BSMonth {
+  readonly year: number;
+  readonly month: number;
+}
 declare const validBSDate: unique symbol;
 export type ValidBSDate = BSDate & { readonly [validBSDate]: true };
 export type Locale = 'en' | 'ne';
