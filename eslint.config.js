@@ -22,7 +22,10 @@ export default tseslint.config(
     files: ['src/index.ts', 'src/core/**/*.ts', 'src/locales/**/*.ts'],
     rules: {
       // The root and /core entry points must stay React-free and server-safe.
-      'no-restricted-imports': ['error', { patterns: ['react', 'react-dom', 'react/*', 'react-dom/*', '../hooks/*', '../react'] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: ['react', 'react-dom', 'react/*', 'react-dom/*', '../hooks/*', '../react'] },
+      ],
     },
   },
   { files: ['**/*.{js,mjs,cjs}'], languageOptions: { globals: globals.node } },

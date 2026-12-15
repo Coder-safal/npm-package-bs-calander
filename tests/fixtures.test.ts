@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { adToBs, BS_MONTH_DAYS, bsToAd, daysInBSMonth, isProjectedBSYear, PROJECTED_FROM_BS_YEAR } from '../src/core/index';
+import {
+  adToBs,
+  BS_MONTH_DAYS,
+  bsToAd,
+  daysInBSMonth,
+  isProjectedBSYear,
+  PROJECTED_FROM_BS_YEAR,
+} from '../src/core/index';
 
 // Independently published BS/AD pairs. Each source is listed in docs/calendar-data.md.
 // None of these values were derived from this package's own conversion code.

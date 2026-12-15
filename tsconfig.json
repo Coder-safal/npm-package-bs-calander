@@ -13,7 +13,11 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "baseUrl": ".",
-    "paths": { "@coder-safal/bs-calendar": ["src/index.ts"], "@coder-safal/bs-calendar/core": ["src/core/index.ts"], "@coder-safal/bs-calendar/react": ["src/react.ts"] }
+    "paths": {
+      "@coder-safal/bs-calendar": ["src/index.ts"],
+      "@coder-safal/bs-calendar/core": ["src/core/index.ts"],
+      "@coder-safal/bs-calendar/react": ["src/react.ts"]
+    }
   },
   "include": ["src", "tests", "examples/vite", "tsup.config.ts", "vitest.config.ts"]
 }

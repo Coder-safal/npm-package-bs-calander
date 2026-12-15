@@ -17,14 +17,22 @@ export function bsToDayOffset(date: BSDate, calendarData: CalendarData = DEFAULT
 
 export function dayOffsetToBS(offset: number, calendarData: CalendarData = DEFAULT_CALENDAR_DATA): ValidBSDate {
   if (!Number.isInteger(offset)) throw new BSCalendarError('INVALID_DATE', 'Day offset must be an integer.');
-  if (offset < 0 || offset >= calendarData.supportedDays) throw new BSCalendarError('OUT_OF_RANGE', 'Date is outside the supported calendar data.');
+  if (offset < 0 || offset >= calendarData.supportedDays)
+    throw new BSCalendarError('OUT_OF_RANGE', 'Date is outside the supported calendar data.');
   const monthStarts = calendarData.monthOffsets;
-  let low = 0, high = monthStarts.length - 1;
+  let low = 0,
+    high = monthStarts.length - 1;
   while (low + 1 < high) {
     const mid = Math.floor((low + high) / 2);
-    if (monthStarts[mid]! <= offset) low = mid; else high = mid;
+    if (monthStarts[mid]! <= offset) low = mid;
+    else high = mid;
   }
-  return createBSDate(calendarData.minBSYear + Math.floor(low / 12), low % 12 + 1, offset - monthStarts[low]! + 1, calendarData);
+  return createBSDate(
+    calendarData.minBSYear + Math.floor(low / 12),
+    (low % 12) + 1,
+    offset - monthStarts[low]! + 1,
+    calendarData,
+  );
 }
 
 /** Date objects use UTC calendar fields; strings must be exact YYYY-MM-DD. */
@@ -33,9 +41,13 @@ export function adToBs(input: Date | string, calendarData: CalendarData = DEFAUL
   if (typeof input === 'string') {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
     if (!match) throw new BSCalendarError('INVALID_DATE', 'AD dates must use YYYY-MM-DD.');
-    year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
+    year = Number(match[1]);
+    month = Number(match[2]);
+    day = Number(match[3]);
   } else if (input instanceof Date && Number.isFinite(input.getTime())) {
-    year = input.getUTCFullYear(); month = input.getUTCMonth() + 1; day = input.getUTCDate();
+    year = input.getUTCFullYear();
+    month = input.getUTCMonth() + 1;
+    day = input.getUTCDate();
   } else {
     throw new BSCalendarError('INVALID_DATE', 'Expected a valid Date or YYYY-MM-DD string.');
   }
@@ -59,11 +71,16 @@ export function addBSDays(date: BSDate, days: number, calendarData: CalendarData
 }
 
 /** Move by months, clamping the day to the destination month's length. */
-export function addBSMonths(date: BSDate, months: number, calendarData: CalendarData = DEFAULT_CALENDAR_DATA): ValidBSDate {
+export function addBSMonths(
+  date: BSDate,
+  months: number,
+  calendarData: CalendarData = DEFAULT_CALENDAR_DATA,
+): ValidBSDate {
   assertBSDate(date, calendarData);
   if (!Number.isInteger(months)) throw new BSCalendarError('INVALID_DATE', 'Month count must be an integer.');
   const index = (date.year - calendarData.minBSYear) * 12 + date.month - 1 + months;
-  const year = calendarData.minBSYear + Math.floor(index / 12), month = ((index % 12) + 12) % 12 + 1;
+  const year = calendarData.minBSYear + Math.floor(index / 12),
+    month = (((index % 12) + 12) % 12) + 1;
   return createBSDate(year, month, Math.min(date.day, daysInBSMonth(year, month, calendarData)), calendarData);
 }
 

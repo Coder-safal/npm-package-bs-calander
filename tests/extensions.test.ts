@@ -1,9 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adToBs, addBSDays, addBSMonths, assertBSDate, assertBSMonth, bsDateKey, bsToAd, bsToDayOffset,
-  compareBS, createBSDate, dayOffsetToBS, daysInBSMonth, DEFAULT_CALENDAR_DATA, extendCalendarData,
-  formatBS, formatBSMonth, getBSMonthGrid, getBSWeekday, isDateDisabled, isValidBSDate,
-  MAX_AD_DATE, MAX_BS_DATE, MIN_AD_DATE, MIN_BS_DATE, type CalendarYearData,
+  adToBs,
+  addBSDays,
+  addBSMonths,
+  assertBSDate,
+  assertBSMonth,
+  bsDateKey,
+  bsToAd,
+  bsToDayOffset,
+  compareBS,
+  createBSDate,
+  dayOffsetToBS,
+  daysInBSMonth,
+  DEFAULT_CALENDAR_DATA,
+  extendCalendarData,
+  formatBS,
+  formatBSMonth,
+  getBSMonthGrid,
+  getBSWeekday,
+  isDateDisabled,
+  isValidBSDate,
+  MAX_AD_DATE,
+  MAX_BS_DATE,
+  MIN_AD_DATE,
+  MIN_BS_DATE,
+  type CalendarYearData,
 } from '../src/core/index';
 
 // Synthetic test data only. These are NOT verified month lengths for the named years.
@@ -14,7 +35,9 @@ const dayMS = 86_400_000;
 
 describe('extendCalendarData', () => {
   it('accepts 2120 only when every intervening year is supplied', () => {
-    expect(() => extendCalendarData([{ year: 2120, months }])).toThrow(expect.objectContaining({ code: 'INVALID_CALENDAR_DATA' }));
+    expect(() => extendCalendarData([{ year: 2120, months }])).toThrow(
+      expect.objectContaining({ code: 'INVALID_CALENDAR_DATA' }),
+    );
     const data = extendCalendarData(Array.from({ length: 30 }, (_, index) => ({ year: 2091 + index, months })));
     const date = { year: 2120, month: 1, day: 1 };
     expect(isValidBSDate(date, data)).toBe(true);
@@ -23,8 +46,18 @@ describe('extendCalendarData', () => {
   });
 
   it('appends, prepends and chains unsorted complete consecutive years without changing bundled data', () => {
-    const first = extendCalendarData([{ year: 2091, months }, { year: 1999, months }]);
-    const second = extendCalendarData([{ year: 2093, months }, { year: 1998, months }, { year: 2092, months }], first);
+    const first = extendCalendarData([
+      { year: 2091, months },
+      { year: 1999, months },
+    ]);
+    const second = extendCalendarData(
+      [
+        { year: 2093, months },
+        { year: 1998, months },
+        { year: 2092, months },
+      ],
+      first,
+    );
     expect(first.minBSYear).toBe(1999);
     expect(first.maxBSYear).toBe(2091);
     expect(second.minBSYear).toBe(1998);
@@ -38,7 +71,10 @@ describe('extendCalendarData', () => {
   });
 
   it('keeps the established anchor and every bundled AD mapping intact after prepending years', () => {
-    const data = extendCalendarData([{ year: 1999, months }, { year: 2091, months }]);
+    const data = extendCalendarData([
+      { year: 1999, months },
+      { year: 2091, months },
+    ]);
     expect(bsToAd(MIN_BS_DATE, data).toISOString().slice(0, 10)).toBe(MIN_AD_DATE);
     expect(bsToAd(MAX_BS_DATE, data).toISOString().slice(0, 10)).toBe(MAX_AD_DATE);
     for (let offset = 0; offset < DEFAULT_CALENDAR_DATA.supportedDays; offset++) {
@@ -50,7 +86,10 @@ describe('extendCalendarData', () => {
   });
 
   it('round-trips the whole extended range, including new endpoints and day offsets', () => {
-    const data = extendCalendarData([{ year: 2091, months }, { year: 1999, months }]);
+    const data = extendCalendarData([
+      { year: 2091, months },
+      { year: 1999, months },
+    ]);
     let last = data.epochMs - dayMS;
     for (let offset = 0; offset < data.supportedDays; offset++) {
       const date = dayOffsetToBS(offset, data);
@@ -91,7 +130,11 @@ describe('extendCalendarData', () => {
     const december = getBSMonthGrid(MAX_BS_DATE, { calendarData: data }).flat();
     expect(december.every(Boolean)).toBe(true);
     expect(december.some(day => day?.date.year === 2091)).toBe(true);
-    expect(getBSMonthGrid(data.maxBSDate, { calendarData: data }).flat().some(day => day === null)).toBe(true);
+    expect(
+      getBSMonthGrid(data.maxBSDate, { calendarData: data })
+        .flat()
+        .some(day => day === null),
+    ).toBe(true);
   });
 
   it('copies and deeply freezes additions so later caller changes cannot alter conversions', () => {
@@ -118,9 +161,21 @@ describe('extendCalendarData', () => {
   it.each([
     ['a skipped future year', [{ year: 2092, months }]],
     ['a skipped past year', [{ year: 1998, months }]],
-    ['a gap inside additions', [{ year: 2091, months }, { year: 2093, months }]],
+    [
+      'a gap inside additions',
+      [
+        { year: 2091, months },
+        { year: 2093, months },
+      ],
+    ],
     ['an existing year', [{ year: 2090, months }]],
-    ['a duplicate addition', [{ year: 2091, months }, { year: 2091, months }]],
+    [
+      'a duplicate addition',
+      [
+        { year: 2091, months },
+        { year: 2091, months },
+      ],
+    ],
     ['a fractional year', [{ year: 2091.5, months }]],
     ['a non-finite year', [{ year: Infinity, months }]],
     ['a year too large', [{ year: 10000, months }]],
@@ -141,10 +196,20 @@ describe('extendCalendarData', () => {
 
   it('rejects malformed JavaScript / JSON input without native TypeErrors', () => {
     for (const value of [null, {}, [null], new Array(1), [{ year: '2091', months }], [{ year: 2091, months: 'bad' }]]) {
-      expect(() => extendCalendarData(value as unknown as CalendarYearData[])).toThrow(expect.objectContaining({ code: 'INVALID_CALENDAR_DATA' }));
+      expect(() => extendCalendarData(value as unknown as CalendarYearData[])).toThrow(
+        expect.objectContaining({ code: 'INVALID_CALENDAR_DATA' }),
+      );
     }
     const base = extendCalendarData([{ year: 2091, months }]);
-    expect(() => extendCalendarData([{ year: 2092, months }, { year: 2093, months: [] }], base)).toThrow();
+    expect(() =>
+      extendCalendarData(
+        [
+          { year: 2092, months },
+          { year: 2093, months: [] },
+        ],
+        base,
+      ),
+    ).toThrow();
     expect(base.maxBSYear).toBe(2091);
     expect(extendCalendarData([{ year: 2092, months }], base).maxBSYear).toBe(2092);
   });
