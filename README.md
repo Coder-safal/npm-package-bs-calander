@@ -41,6 +41,26 @@ formatBS(date, { locale: 'ne', digits: 'latin' }); // '2082 वैशाख 1'
 const validated = createBSDate(2082, 1, 1); // frozen, branded ValidBSDate
 ```
 
+Parse input, read today's date in Nepal, and do date arithmetic:
+
+```ts
+import {
+  parseBSDate, getTodayBS, addBSDays, addBSMonths, addBSYears, differenceInBSDays,
+  startOfBSMonth, endOfBSMonth,
+} from '@coder-safal/bs-calendar';
+
+parseBSDate('२०८२/१/१२'); // { year: 2082, month: 1, day: 12 } (Latin or Devanagari, - or /)
+getTodayBS(); // today in Asia/Kathmandu; pass { timeZone, now } to change either
+
+const start = { year: 2082, month: 1, day: 1 };
+addBSDays(start, 7); // { year: 2082, month: 1, day: 8 }
+addBSMonths(start, 1); // { year: 2082, month: 2, day: 1 }
+addBSYears({ year: 2081, month: 2, day: 32 }, 1); // { year: 2082, month: 2, day: 31 } (clamped)
+differenceInBSDays(addBSDays(start, 30), start); // 30
+startOfBSMonth({ year: 2082, month: 1, day: 20 }); // { year: 2082, month: 1, day: 1 }
+endOfBSMonth({ year: 2082, month: 1, day: 20 }); // { year: 2082, month: 1, day: 31 }
+```
+
 All months are **1-based**. The structural `BSDate` type is ergonomic for forms;
 `createBSDate` / `assertBSDate` produce a branded `ValidBSDate`. Conversion and
 formatting functions validate structural input at runtime.
@@ -55,7 +75,7 @@ fixtures. **Years from 2084 are projections** that may change when official cale
 are published; `isProjectedBSYear(year)` tells you when a date falls in one. The table
 is not officially certified. See [data provenance, independent samples and limitations](docs/calendar-data.md).
 
-Other exports: `addBSDays`, `addBSMonths` (clamps shorter months), `compareBS`,
+Other exports: `compareBS`,
 `daysInBSMonth`, `getBSWeekday` (Sunday = 0), `getBSMonthGrid`, `getWeekdays`,
 `formatBSMonth`, `formatDigits`, `toDevanagari`, `toLatinDigits`, `isValidBSDate`,
 `isDateDisabled`, `bsDateKey`, `MIN_BS_DATE`, `MAX_BS_DATE`, `MIN_AD_DATE`,
@@ -240,7 +260,8 @@ has no animation; both examples respect reduced motion or use no motion.
 
 Import conversions from the root in server components. Import the hook from
 `/react` within a client component. Pass a serializable `BSDate` from the server
-for `today` or `initialMonth` so server and client agree. With no input, the
+for `today` or `initialMonth` so server and client agree, for example
+`getTodayBS()` called in the server component. With no input, the
 calendar starts at `min` or BS 2000-01-01 deterministically.
 
 See [the App Router example](examples/next/app/page.tsx) and

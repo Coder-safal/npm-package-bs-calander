@@ -27,6 +27,9 @@ All notable changes to this package are documented here. The format follows
 
 - `INVALID_OPTION` error code for unknown `locale`, `digits` and `style` values, which
   previously failed with an untyped error or produced wrong output.
+- `parseBSDate` for `YYYY-MM-DD` and `YYYY/MM/DD` text in Latin or Devanagari digits.
+- `getTodayBS`, which returns today's BS date in `Asia/Kathmandu` or another time zone.
+- `addBSYears`, `differenceInBSDays`, `startOfBSMonth` and `endOfBSMonth`.
 - `assertCalendarData`, `assertLocale`, `assertDigits` and `assertWeekday` validators.
 - `PROJECTED_FROM_BS_YEAR` and `isProjectedBSYear(year)` to flag bundled years whose
   month lengths are projections.
