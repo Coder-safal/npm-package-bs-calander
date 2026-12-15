@@ -44,6 +44,7 @@
   "files": [
     "dist",
     "EXAMPLE.md",
+    "CHANGELOG.md",
     "docs/calendar-data.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
@@ -60,7 +61,8 @@
     "dev:next": "next dev examples/next",
     "build:next": "tsup && next build examples/next",
     "check": "tsc --noEmit && eslint . && prettier --check . && vitest run && tsup && vite build --config examples/vite/vite.config.ts",
-    "prepack": "tsup"
+    "prepack": "tsup",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "engines": {
     "node": ">=20"
