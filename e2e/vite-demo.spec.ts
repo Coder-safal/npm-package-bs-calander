@@ -70,12 +70,16 @@ test('respects limits and disabled Saturdays', async ({ page }) => {
 
   const saturday = day(page, 'Saturday, 2082 Baisakh 6');
   await expect(saturday).toHaveAttribute('aria-disabled', 'true');
-  await saturday.click();
+  // Playwright waits for aria-disabled elements to become enabled, so force a real click.
+  await saturday.click({ force: true });
   await expect(selection(page)).toHaveText('2082 Baisakh 1');
+  await day(page, 'Friday, 2082 Baisakh 5').click();
+  await expect(selection(page)).toHaveText('2082 Baisakh 5');
 
   await saturday.focus();
   await page.keyboard.press('Enter');
-  await expect(selection(page)).toHaveText('2082 Baisakh 1');
+  await page.keyboard.press('Space');
+  await expect(selection(page)).toHaveText('2082 Baisakh 5');
 });
 
 test('switches to Nepali with Devanagari digits', async ({ page }) => {
