@@ -37,6 +37,9 @@ All notable changes to this package are documented here. The format follows
   bundled table against seven other public datasets.
 - React tests for Strict Mode, controlled state under Strict Mode, and calendar data
   that arrives as a new but equal object on every render (as after server serialization).
+- Playwright browser tests in Chromium, Firefox and WebKit for the Vite demo and the
+  Next.js example: navigation, mouse and keyboard selection, limits and disabled
+  dates, Nepali output, AD conversion, and hydration without console errors.
 - ESLint, Prettier, a GitHub Actions workflow, and `npm run verify:package`, which
   installs the packed tarball in a separate project and checks ESM, CommonJS and
   TypeScript consumers.
