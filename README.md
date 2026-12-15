@@ -50,14 +50,16 @@ and `bsToAd` returns UTC midnight. For display with `Intl.DateTimeFormat`, use
 `timeZone: 'UTC'` to retain that calendar day.
 
 Supported BS years: **2000–2090 inclusive** (AD **1943-04-14–2034-04-13**), from an attributed MIT dataset.
-The whole table has not been independently certified. Future calendar data may
-change. See [data provenance, independent samples and limitations](docs/calendar-data.md).
+Years 2000–2083 were cross-checked against seven other public datasets and dated
+fixtures. **Years from 2084 are projections** that may change when official calendars
+are published; `isProjectedBSYear(year)` tells you when a date falls in one. The table
+is not officially certified. See [data provenance, independent samples and limitations](docs/calendar-data.md).
 
 Other exports: `addBSDays`, `addBSMonths` (clamps shorter months), `compareBS`,
 `daysInBSMonth`, `getBSWeekday` (Sunday = 0), `getBSMonthGrid`, `getWeekdays`,
 `formatBSMonth`, `formatDigits`, `toDevanagari`, `toLatinDigits`, `isValidBSDate`,
 `isDateDisabled`, `bsDateKey`, `MIN_BS_DATE`, `MAX_BS_DATE`, `MIN_AD_DATE`,
-`MAX_AD_DATE`, `BS_MONTH_DAYS`, and `locales`.
+`MAX_AD_DATE`, `BS_MONTH_DAYS`, `PROJECTED_FROM_BS_YEAR`, `isProjectedBSYear`, and `locales`.
 
 Invalid dates throw `BSCalendarError extends RangeError`. Its `code` is
 `INVALID_DATE`, `OUT_OF_RANGE`, `INVALID_CONSTRAINT` (for contradictory limits),

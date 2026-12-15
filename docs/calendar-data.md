@@ -2,17 +2,64 @@
 
 ## Supported range
 
-v0.1 uses the 91-year BS **2000–2090** table from
-[subeshb1/Nepali-Date](https://github.com/subeshb1/Nepali-Date/blob/2183c30ada24a7fe678a24d58a5aa61ce8cdfa85/src/date-config.ts),
-pinned to commit `2183c30ada24a7fe678a24d58a5aa61ce8cdfa85`.
+The bundled table covers the 91 BS years **2000–2090** (AD 1943-04-14 to 2034-04-13).
+It is derived from
+[subeshb1/Nepali-Date](https://github.com/subeshb1/Nepali-Date/blob/fa1aad703a77435b52e5330a69fd33cfbc4e8ee9/src/date-config.ts),
+pinned to commit `fa1aad703a77435b52e5330a69fd33cfbc4e8ee9`.
 The MIT license and source checksum are in `THIRD_PARTY_NOTICES.md`.
-The arrays preserve every published month length; they are not extrapolated by formula.
-Future years in this table are predictions and may need corrections when official
-calendars are published. This is a third-party dataset, not an officially certified calendar.
+The arrays copy every published month length; nothing is extrapolated by formula.
+This is a third-party dataset, not an officially certified calendar.
 
 `MIN_BS_DATE`, `MAX_BS_DATE`, `MIN_AD_DATE`, and `MAX_AD_DATE` expose the bundled
 inclusive endpoints. Dates outside the selected dataset throw `BSCalendarError`
 with code `OUT_OF_RANGE`.
+
+## Data quality by year range
+
+| BS years | Status | Evidence |
+| --- | --- | --- |
+| 2000–2083 | Cross-checked | Month lengths agree with seven other public datasets (see below); dated fixtures from independent publications pass |
+| 2084–2086 | Projection, corrected | Matches Hamro Patro's projection and the upstream correction; no official calendar yet |
+| 2087–2090 | Projection, disputed | Public sources disagree on month lengths; treat dates in these years as provisional |
+
+`PROJECTED_FROM_BS_YEAR` (2084) and `isProjectedBSYear(year)` expose this boundary
+so applications can warn users about provisional dates. Official BS calendars are
+published about a year ahead by Nepal's calendar committee; projected years may
+change when they are published, and a later package version will then update them.
+
+### Cross-check performed on 2026-12-15
+
+The bundled table was compared year by year with the month-length tables shipped in
+these npm packages (read as data, not executed):
+`nepali-datetime` 2.0.0, `bikram-sambat` 1.8.1, `ad-bs-converter` 0.6.0,
+`@sbmdkl/nepali-date-converter` 2.0.5, `nepali-date` 0.1.4,
+`nepali-date-library` 1.1.16 and `nepali-calendar-js` 1.0.4.
+
+- **2000–2080:** every dataset agrees with the bundled table.
+- **2081–2083:** every dataset agrees except `nepali-calendar-js`, whose values for
+  these years conflict with the dated fixtures below and with Hamro Patro.
+- **2084–2086:** the earlier pinned table (commit `2183c30`) disagreed with Hamro
+  Patro and five of the seven datasets. The upstream fix in commit `fa1aad7`
+  ("month days for 2084-2086", 2026-10-26) adopts Hamro Patro's values, and this
+  package now uses it. The three years together have the same number of days as
+  before, so dates from 2087 onward did not move.
+- **2087–2090:** most datasets agree with the bundled table, `nepali-datetime` and `nepali-date-library` disagree, and Hamro
+  Patro's projection appears to differ by a day in some months. These years are left
+  unchanged and documented as provisional.
+
+### Changes from v0.1.0
+
+v0.1.0 bundled 2084–2086 from commit `2183c30`. Those rows changed as follows
+(Baisakh → Chaitra):
+
+| Year | v0.1.0 | Now |
+| --- | --- | --- |
+| 2084 | 31 32 31 32 31 30 30 30 29 29 30 31 | 31 31 32 31 31 30 30 30 29 30 30 30 |
+| 2085 | 30 32 31 32 31 30 30 30 29 30 29 31 | 31 32 31 32 30 31 30 30 29 30 30 30 |
+| 2086 | 31 31 32 31 31 31 30 29 30 29 30 30 | 30 32 31 32 31 30 30 30 29 30 30 30 |
+
+Conversions for dates from 2084 Jestha through 2086 Chaitra can differ by a day or
+two from v0.1.0. Dates before 2084 and from 2087 onward are unchanged.
 
 ## User-supplied extensions
 
@@ -44,8 +91,9 @@ verified calendar years.
 The epoch **2000-01-01 BS = 1943-04-14 AD** is documented in the
 [DHS Program's Guide to DHS Statistics, calendar systems section](https://dhsprogram.com/pubs/pdf/DHSG1/Guide_to_DHS_Statistics_DHS-8.pdf).
 
-Recent independent samples come from the
-[Embassy of Nepal, Abu Dhabi's published 2082 holidays](https://ae.nepalembassy.gov.np/pages/holidays-16/):
+Samples from the
+[Embassy of Nepal, Abu Dhabi's published 2082 holidays](https://ae.nepalembassy.gov.np/pages/holidays-16/)
+(tested in `tests/core.test.ts`):
 
 | BS date | AD date | Reference |
 | --- | --- | --- |
@@ -59,9 +107,24 @@ Recent independent samples come from the
 | 2082-11-07 | 2026-02-19 | Democracy Day |
 
 The source's Buddha Jayanti row and UAE National Day row have inconsistent
-BS/AD text; they are excluded from the test fixtures. Public holiday events are
-not shipped in this package. New Year 2082 is also independently documented by
-[Nepal's National Assembly](https://hr.parliament.gov.np/index.php/en/news/1746254194).
+BS/AD text; they are excluded from the test fixtures. New Year 2082 is also
+documented by [Nepal's National Assembly](https://hr.parliament.gov.np/index.php/en/news/1746254194).
+
+More fixtures (tested in `tests/fixtures.test.ts`):
+
+| BS date | AD date | Source |
+| --- | --- | --- |
+| 2007-11-07 | 1951-02-18 | Democracy Day is Falgun 7; the 1951 proclamation date is from [Onlinekhabar](https://english.onlinekhabar.com/facts-nepal-democracy-day.html) |
+| 2065-02-15 | 2008-05-28 | Republic Day is Jestha 15, the first Constituent Assembly meeting on 28 May 2008 ([Wikipedia](https://en.wikipedia.org/wiki/Republic_Day_(Nepal))) |
+| 2072-01-12 | 2015-04-25 | Gorkha earthquake: Baisakh 12, 2072 ([Ekantipur](https://ekantipur.com/photo_feature/2025/04/25/en/72-earthquake-commemoration-day-celebrated-photos-06-07.html)), 25 April 2015 |
+| 2082-01-12 | 2025-04-25 | Ekantipur article dateline and URL date (same article) |
+| 2083-06-20 | 2026-10-06 | [Ekantipur article](https://ekantipur.com/news/2026/10/06/en/the-best-time-for-dashain-tika-is-1026-am-on-kartik-4th-18-56.html) dateline and URL date |
+| 2083 month starts and ends | 2026-04-14 … 2027-04-13 | [Hamro Patro 2083](https://www.hamropatro.com/en/calendar/2083/1?d=2083-1-1) month pages |
+| 2084-01-01 … 2087-01-01 | 2027-04-14 … 2030-04-14 | Hamro Patro month pages for 2084–2087 (projections) |
+
+Hamro Patro pages were read on 2026-12-15. Its 2087–2090 pages appear to differ from
+the bundled table by a day in some months; that could not be confirmed reliably and
+is one reason those years are marked as disputed projections.
 
 ## What verification establishes
 

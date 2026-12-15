@@ -1,11 +1,15 @@
 # Calendar data attribution
 
 The month-length table in `src/core/calendar-data.ts` is derived from
-[Subesh Bhandari’s Nepali-Date](https://github.com/subeshb1/Nepali-Date/blob/2183c30ada24a7fe678a24d58a5aa61ce8cdfa85/src/date-config.ts),
-commit `2183c30ada24a7fe678a24d58a5aa61ce8cdfa85`.
+[Subesh Bhandari’s Nepali-Date](https://github.com/subeshb1/Nepali-Date/blob/fa1aad703a77435b52e5330a69fd33cfbc4e8ee9/src/date-config.ts),
+commit `fa1aad703a77435b52e5330a69fd33cfbc4e8ee9`.
 The table was transformed from month objects to frozen arrays; no month lengths were changed.
 
-Source SHA-256: `c540bcde46881bd0dd9c4e2953c0560687f9590b201718014410f6e353b5f9fb`.
+Source SHA-256: `8a22f2494a937195c34eb9b777115ae4c3ddbfdfe6662971e32ee262c7a7c831`.
+
+v0.1.0 used the earlier commit `2183c30ada24a7fe678a24d58a5aa61ce8cdfa85`
+(SHA-256 `c540bcde46881bd0dd9c4e2953c0560687f9590b201718014410f6e353b5f9fb`);
+the two differ only in BS 2084–2086.
 
 MIT License
 

@@ -1,7 +1,17 @@
 // Derived from subeshb1/Nepali-Date (MIT). See THIRD_PARTY_NOTICES.md.
-// Pinned source: 2183c30ada24a7fe678a24d58a5aa61ce8cdfa85
+// Pinned source: fa1aad703a77435b52e5330a69fd33cfbc4e8ee9
 export const MIN_BS_YEAR = 2000;
 export const MAX_BS_YEAR = 2090;
+/**
+ * First bundled year whose month lengths are projections rather than a published
+ * calendar. Independent datasets agree on 2000–2083; they disagree from 2084 on.
+ * See docs/calendar-data.md before relying on dates in projected years.
+ */
+export const PROJECTED_FROM_BS_YEAR = 2084;
+/** True when a bundled BS year's month lengths are projections that may change. */
+export function isProjectedBSYear(year: number): boolean {
+  return Number.isInteger(year) && year >= PROJECTED_FROM_BS_YEAR && year <= MAX_BS_YEAR;
+}
 export const BS_MONTH_DAYS: readonly (readonly number[])[] = Object.freeze([
   Object.freeze([30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31]), // 2000
   Object.freeze([31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]), // 2001
@@ -87,9 +97,9 @@ export const BS_MONTH_DAYS: readonly (readonly number[])[] = Object.freeze([
   Object.freeze([31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31]), // 2081
   Object.freeze([31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]), // 2082
   Object.freeze([31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]), // 2083
-  Object.freeze([31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31]), // 2084
-  Object.freeze([30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31]), // 2085
-  Object.freeze([31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]), // 2086
+  Object.freeze([31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30]), // 2084
+  Object.freeze([31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30]), // 2085
+  Object.freeze([30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30]), // 2086
   Object.freeze([31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30]), // 2087
   Object.freeze([30, 31, 32, 32, 30, 31, 30, 30, 29, 30, 30, 30]), // 2088
   Object.freeze([30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30]), // 2089
