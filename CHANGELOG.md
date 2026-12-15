@@ -35,6 +35,8 @@ All notable changes to this package are documented here. The format follows
   month lengths are projections.
 - Independent conversion fixtures for 1951–2030 and a documented cross-check of the
   bundled table against seven other public datasets.
+- React tests for Strict Mode, controlled state under Strict Mode, and calendar data
+  that arrives as a new but equal object on every render (as after server serialization).
 - ESLint, Prettier, a GitHub Actions workflow, and `npm run verify:package`, which
   installs the packed tarball in a separate project and checks ESM, CommonJS and
   TypeScript consumers.
