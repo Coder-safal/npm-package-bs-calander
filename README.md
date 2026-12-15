@@ -290,6 +290,7 @@ npm install
 npm run dev          # Interactive Vite demo
 npm run check        # Types, lint, format check, tests, library + demo builds
 npm run lint         # ESLint only
+npm run test:browser # Playwright tests of both examples (needs `npx playwright install`)
 npm run format       # Rewrite files with Prettier
 npm run build:next   # Actual Next.js App Router production build
 npm run dev:next     # Next.js example
@@ -316,7 +317,8 @@ entry points share one copy of the code (`instanceof BSCalendarError` works acro
 them). The package has no runtime dependencies; React/React DOM are external peers.
 GitHub Actions runs these checks on Node 22 and 24, reruns the tests with React 18.2
 and with pnpm, builds the Next.js example, installs the packed tarball in a separate
-project with React 18 and 19, and loads the built output on Node 20.
+project with React 18 and 19, loads the built output on Node 20, and runs browser
+tests of the Vite and Next.js examples in Chromium, Firefox and WebKit.
 Tests round-trip every supported day, cross-check independent published samples,
 exercise real DOM focus/selection, and hydrate server-rendered markup.
 

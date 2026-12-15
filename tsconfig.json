@@ -19,5 +19,5 @@
       "@coder-safal/bs-calendar/react": ["src/react.ts"]
     }
   },
-  "include": ["src", "tests", "examples/vite", "tsup.config.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "e2e", "examples/vite", "tsup.config.ts", "vitest.config.ts", "playwright.config.ts"]
 }
