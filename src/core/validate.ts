@@ -1,7 +1,8 @@
-import { DEFAULT_CALENDAR_DATA, type CalendarData } from './extend-calendar-data';
+import { assertCalendarData, DEFAULT_CALENDAR_DATA, type CalendarData } from './extend-calendar-data';
 import { BSCalendarError, type BSDate, type BSMonth, type ValidBSDate } from './types';
 
 export function assertBSMonth(date: BSMonth, calendarData: CalendarData = DEFAULT_CALENDAR_DATA): void {
+  assertCalendarData(calendarData);
   if (!date || !Number.isInteger(date.year) || !Number.isInteger(date.month) || date.month < 1 || date.month > 12) {
     throw new BSCalendarError('INVALID_DATE', 'Expected an integer BS year and month (1–12).');
   }
@@ -29,6 +30,7 @@ export function assertBSDate(
 }
 
 export function isValidBSDate(date: unknown, calendarData: CalendarData = DEFAULT_CALENDAR_DATA): date is ValidBSDate {
+  assertCalendarData(calendarData);
   if (typeof date !== 'object' || date === null || !('year' in date) || !('month' in date) || !('day' in date))
     return false;
   try {

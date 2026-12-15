@@ -13,7 +13,8 @@ export type ValidBSDate = BSDate & { readonly [validBSDate]: true };
 export type Locale = 'en' | 'ne';
 export type Digits = 'latin' | 'devanagari';
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-export type CalendarErrorCode = 'INVALID_DATE' | 'OUT_OF_RANGE' | 'INVALID_CONSTRAINT' | 'INVALID_CALENDAR_DATA';
+export type CalendarErrorCode =
+  'INVALID_DATE' | 'OUT_OF_RANGE' | 'INVALID_CONSTRAINT' | 'INVALID_CALENDAR_DATA' | 'INVALID_OPTION';
 
 export class BSCalendarError extends RangeError {
   readonly code: CalendarErrorCode;

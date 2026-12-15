@@ -29,6 +29,28 @@ function invalidData(message: string): never {
   throw new BSCalendarError('INVALID_CALENDAR_DATA', message);
 }
 
+// Datasets already checked (or built here). Checking is skipped for these, so treat
+// datasets as immutable: never edit one after passing it to this library.
+const checkedData = new WeakSet<object>();
+
+/** Copy and check one year's month lengths; throws INVALID_CALENDAR_DATA. */
+function checkYearMonths(year: number, input: unknown): number[] {
+  if (!Array.isArray(input) || input.length !== 12)
+    invalidData(`BS year ${year} must contain exactly 12 month lengths.`);
+  // Copy first: reject sparse arrays and keep later caller mutations isolated.
+  const months = Array.from<unknown>(input);
+  if (
+    !months.every(
+      (days): days is number => typeof days === 'number' && Number.isInteger(days) && days >= 29 && days <= 32,
+    )
+  ) {
+    invalidData(`BS year ${year} month lengths must be integers from 29 to 32.`);
+  }
+  const total = months.reduce((sum, days) => sum + days, 0);
+  if (total !== 365 && total !== 366) invalidData(`BS year ${year} must total 365 or 366 days.`);
+  return months;
+}
+
 function buildCalendarData(
   minBSYear: number,
   monthDays: readonly (readonly number[])[],
@@ -45,7 +67,7 @@ function buildCalendarData(
   if (!/^\d{4}-/.test(firstAD) || !/^\d{4}-/.test(lastAD)) {
     invalidData('Extended dates must stay within AD years 0000–9999.');
   }
-  return Object.freeze({
+  const data: CalendarData = Object.freeze({
     minBSYear,
     maxBSYear,
     monthDays: Object.freeze(monthDays.map(months => (Object.isFrozen(months) ? months : Object.freeze([...months])))),
@@ -57,6 +79,37 @@ function buildCalendarData(
     epochMs,
     monthOffsets: Object.freeze(monthOffsets),
   });
+  checkedData.add(data);
+  return data;
+}
+
+/**
+ * Throw `INVALID_CALENDAR_DATA` unless `data` is a complete, self-consistent dataset,
+ * such as one returned by `extendCalendarData` or a JSON copy of one. Every function that
+ * accepts `calendarData` calls this; results are cached per object.
+ * Structural checks cannot certify that month lengths match official calendars.
+ */
+export function assertCalendarData(data: unknown): asserts data is CalendarData {
+  if (typeof data !== 'object' || data === null) invalidData('Calendar data must be an object.');
+  if (checkedData.has(data)) return;
+  const candidate = data as Partial<Record<keyof CalendarData, unknown>>;
+  const { minBSYear, monthDays, epochMs } = candidate;
+  if (typeof minBSYear !== 'number' || !Number.isInteger(minBSYear) || minBSYear < 1 || minBSYear > 9999) {
+    invalidData('minBSYear must be an integer between 1 and 9999.');
+  }
+  if (!Array.isArray(monthDays) || monthDays.length === 0 || minBSYear + monthDays.length - 1 > 9999) {
+    invalidData('monthDays must list at least one year, ending no later than BS 9999.');
+  }
+  if (typeof epochMs !== 'number' || !Number.isInteger(epochMs) || epochMs % DAY_MS !== 0) {
+    invalidData('epochMs must be a UTC midnight timestamp.');
+  }
+  const rows = monthDays.map((months: unknown, index) => checkYearMonths(minBSYear + index, months));
+  const expected = buildCalendarData(minBSYear, rows, epochMs);
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  for (const key of Object.keys(expected) as (keyof CalendarData)[]) {
+    if (!same(candidate[key], expected[key])) invalidData(`Calendar data field ${key} is inconsistent with monthDays.`);
+  }
+  checkedData.add(data);
 }
 
 /** Bundled BS 2000–2090 data. Extensions never mutate this dataset. */
@@ -71,6 +124,7 @@ export function extendCalendarData(
   years: readonly CalendarYearData[],
   base: CalendarData = DEFAULT_CALENDAR_DATA,
 ): CalendarData {
+  assertCalendarData(base);
   if (!Array.isArray(years)) invalidData('Expected an array of complete calendar years.');
   if (years.length === 0) return base;
   const rows = new Map(base.monthDays.map((months, index) => [base.minBSYear + index, months]));
@@ -79,20 +133,7 @@ export function extendCalendarData(
       invalidData('BS years must be integers between 1 and 9999.');
     }
     if (rows.has(entry.year)) invalidData(`BS year ${entry.year} already exists; extensions cannot replace years.`);
-    if (!Array.isArray(entry.months) || entry.months.length !== 12) {
-      invalidData(`BS year ${entry.year} must contain exactly 12 month lengths.`);
-    }
-    // Copy first: reject sparse arrays and keep later caller mutations isolated.
-    const months = Array.from<unknown>(entry.months);
-    if (
-      !months.every(
-        (days): days is number => typeof days === 'number' && Number.isInteger(days) && days >= 29 && days <= 32,
-      )
-    ) {
-      invalidData(`BS year ${entry.year} month lengths must be integers from 29 to 32.`);
-    }
-    const total = months.reduce((sum, days) => sum + days, 0);
-    if (total !== 365 && total !== 366) invalidData(`BS year ${entry.year} must total 365 or 366 days.`);
+    const months = checkYearMonths(entry.year, entry.months);
     rows.set(entry.year, Object.freeze(months));
   }
   const sorted = [...rows.keys()].sort((a, b) => a - b);

@@ -145,8 +145,9 @@ try {
 | --- | --- |
 | `INVALID_DATE` | Invalid fields, nonexistent day, malformed AD input |
 | `OUT_OF_RANGE` | Date outside the chosen dataset |
-| `INVALID_CONSTRAINT` | Contradictory min/max or an invalid week start |
-| `INVALID_CALENDAR_DATA` | Invalid extension rows, duplicate years or gaps |
+| `INVALID_CONSTRAINT` | Contradictory min/max, invalid `disabledDates`, or a week start outside 0–6 |
+| `INVALID_OPTION` | Unknown `locale`, `digits` or `style` value |
+| `INVALID_CALENDAR_DATA` | Invalid extension rows, duplicate years, gaps, or a dataset whose fields disagree |
 
 ## 5. Date arithmetic and bounds
 

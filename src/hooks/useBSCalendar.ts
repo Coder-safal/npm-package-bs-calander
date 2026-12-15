@@ -15,6 +15,9 @@ import {
   assertBSDate,
   assertBSMonth,
   assertConstraints,
+  assertDigits,
+  assertLocale,
+  assertWeekday,
   bsDateKey,
   bsToDayOffset,
   compareBS,
@@ -73,11 +76,13 @@ export function useBSCalendar(options: UseBSCalendarOptions = {}) {
   const calendarData = options.calendarData ?? DEFAULT_CALENDAR_DATA;
   const { locale = 'en', digits = locale === 'ne' ? 'devanagari' : 'latin', weekStartsOn = 0 } = options;
   assertConstraints(options);
+  assertLocale(locale);
+  assertDigits(digits);
+  assertWeekday(weekStartsOn);
   if (options.value) assertBSDate(options.value, calendarData);
   if (options.defaultValue) assertBSDate(options.defaultValue, calendarData);
   if (options.today) assertBSDate(options.today, calendarData);
   if (options.initialMonth) assertBSMonth(options.initialMonth, calendarData);
-  if (Array.isArray(options.disabledDates)) options.disabledDates.forEach(date => assertBSDate(date, calendarData));
 
   const min = options.min ?? calendarData.minBSDate,
     max = options.max ?? calendarData.maxBSDate;

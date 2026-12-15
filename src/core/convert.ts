@@ -1,4 +1,4 @@
-import { DEFAULT_CALENDAR_DATA, type CalendarData } from './extend-calendar-data';
+import { assertCalendarData, DEFAULT_CALENDAR_DATA, type CalendarData } from './extend-calendar-data';
 import { BSCalendarError, type BSDate, type ValidBSDate, type Weekday } from './types';
 import { assertBSDate, createBSDate, daysInBSMonth } from './validate';
 
@@ -16,6 +16,7 @@ export function bsToDayOffset(date: BSDate, calendarData: CalendarData = DEFAULT
 }
 
 export function dayOffsetToBS(offset: number, calendarData: CalendarData = DEFAULT_CALENDAR_DATA): ValidBSDate {
+  assertCalendarData(calendarData);
   if (!Number.isInteger(offset)) throw new BSCalendarError('INVALID_DATE', 'Day offset must be an integer.');
   if (offset < 0 || offset >= calendarData.supportedDays)
     throw new BSCalendarError('OUT_OF_RANGE', 'Date is outside the supported calendar data.');
@@ -37,6 +38,7 @@ export function dayOffsetToBS(offset: number, calendarData: CalendarData = DEFAU
 
 /** Date objects use UTC calendar fields; strings must be exact YYYY-MM-DD. */
 export function adToBs(input: Date | string, calendarData: CalendarData = DEFAULT_CALENDAR_DATA): ValidBSDate {
+  assertCalendarData(calendarData);
   let year: number, month: number, day: number;
   if (typeof input === 'string') {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
