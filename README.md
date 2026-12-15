@@ -1,22 +1,23 @@
 # @coder-safal/bs-calendar
 
-Headless Bikram Sambat dates for React and Next.js. **v0.1.0** provides pure
-BS ⇄ AD conversion, English and Nepali locales, Devanagari digits, and an
-accessible single-date calendar hook. Bring your own markup and styles.
+Headless Bikram Sambat dates for React and Next.js: pure BS ⇄ AD conversion,
+parsing, validation and arithmetic, English and Nepali locales, Devanagari digits,
+and an accessible single-date calendar hook. Bring your own markup and styles.
 
 ```sh
 npm install @coder-safal/bs-calendar
-# Or use pnpm:
+# Or:
 pnpm add @coder-safal/bs-calendar
+yarn add @coder-safal/bs-calendar
 ```
 
 **[EXAMPLE.md — all examples and practice instructions](EXAMPLE.md)** covers
 conversion, formatting, validation, arithmetic, custom data, controlled React
 calendars, styling, Next.js, and CommonJS.
 
-Working package name; this repository does not imply that a release has been
-published. The public npm registry returned no package under this name when
-checked on 2026-10-28. React and React DOM 18.2+ or 19 are peer dependencies.
+React and React DOM 18.2+ or 19 are peer dependencies. Version 0.1.0 is on npm;
+features listed under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) are in this
+repository but not yet in a published version.
 
 ## Core utilities
 
@@ -82,6 +83,17 @@ Other exports: `compareBS`,
 `MAX_AD_DATE`, `BS_MONTH_DAYS`, `PROJECTED_FROM_BS_YEAR`, `isProjectedBSYear`, `locales`,
 and the validators `assertConstraints`, `assertCalendarData`, `assertLocale`, `assertDigits`
 and `assertWeekday`.
+
+```ts
+import { adToBs, BSCalendarError } from '@coder-safal/bs-calendar';
+
+try {
+  adToBs('2025-02-29');
+} catch (error) {
+  if (error instanceof BSCalendarError) console.log(error.code); // 'INVALID_DATE'
+  else throw error;
+}
+```
 
 Invalid input throws `BSCalendarError extends RangeError`. Its `code` is
 `INVALID_DATE`, `OUT_OF_RANGE`, `INVALID_CONSTRAINT` (contradictory limits, bad
@@ -276,9 +288,12 @@ Requires Node 22.12+ for the demo/build tools; distributed output targets Node 2
 ```sh
 npm install
 npm run dev          # Interactive Vite demo
-npm run check        # Strict types, unit/interaction/SSR tests, library + demo builds
+npm run check        # Types, lint, format check, tests, library + demo builds
+npm run lint         # ESLint only
+npm run format       # Rewrite files with Prettier
 npm run build:next   # Actual Next.js App Router production build
 npm run dev:next     # Next.js example
+npm run verify:package  # Pack, install in a separate project, test ESM/CJS/types
 npm pack --dry-run   # Review the release contents
 ```
 
@@ -296,14 +311,29 @@ pnpm pack
 Both `package-lock.json` and `pnpm-lock.yaml` are supplied. Use one package
 manager per checkout. In CI, use `npm ci` or `pnpm install --frozen-lockfile`.
 
-ESM, CJS, and TypeScript declarations are emitted with tsup. The published
-package has no runtime dependencies; React/React DOM are external peers.
+ESM, CJS, and TypeScript declarations are emitted with tsup in one build, so all
+entry points share one copy of the code (`instanceof BSCalendarError` works across
+them). The package has no runtime dependencies; React/React DOM are external peers.
+GitHub Actions runs these checks on Node 22 and 24, reruns the tests with React 18.2
+and with pnpm, builds the Next.js example, installs the packed tarball in a separate
+project with React 18 and 19, and loads the built output on Node 20.
 Tests round-trip every supported day, cross-check independent published samples,
 exercise real DOM focus/selection, and hydrate server-rendered markup.
 
+## CommonJS
+
+`require` works for both entry points; the same functions and types are exported.
+
+```js
+const { adToBs, formatBS } = require('@coder-safal/bs-calendar');
+const { useBSCalendar } = require('@coder-safal/bs-calendar/react');
+
+formatBS(adToBs('2025-04-14'), { locale: 'ne' }); // '२०८२ वैशाख १'
+```
+
 ## Scope
 
-This first release stops at core utilities and the headless single-date hook.
+The package stops at core utilities and the headless single-date hook.
 Styled popover/input components, date ranges, dual AD day labels, form-library
 adapters, holidays, dropdown navigation, and time selection belong to later
 versions. Publishing is a separate release step.

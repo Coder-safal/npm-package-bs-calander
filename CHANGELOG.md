@@ -41,8 +41,8 @@ All notable changes to this package are documented here. The format follows
   installs the packed tarball in a separate project and checks ESM, CommonJS and
   TypeScript consumers.
 
-## [0.1.0]
+## [0.1.0] - 2026-10-28
 
-- Initial unpublished release: BS ⇄ AD conversion for BS 2000–2090, English and
+- Initial release: BS ⇄ AD conversion for BS 2000–2090, English and
   Nepali locales, Devanagari digits, validation, arithmetic, month grids, custom
   calendar data, and the headless `useBSCalendar` React hook.
