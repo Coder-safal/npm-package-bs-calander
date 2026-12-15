@@ -1,7 +1,8 @@
 import { bsToDayOffset, dayOffsetToBS, getBSWeekday } from './convert';
-import { DEFAULT_CALENDAR_DATA, type CalendarData } from './extend-calendar-data';
+import { assertCalendarData, DEFAULT_CALENDAR_DATA, type CalendarData } from './extend-calendar-data';
 import { bsDateKey } from './format';
-import { assertBSMonth, compareBS } from './validate';
+import { assertWeekday } from './options';
+import { assertBSDate, assertBSMonth, compareBS } from './validate';
 import { BSCalendarError, type BSDate, type BSMonth, type Weekday } from './types';
 
 export interface DateConstraints {
@@ -16,9 +17,21 @@ export interface CalendarDay {
   readonly isOutsideMonth: boolean;
   readonly isDisabled: boolean;
 }
-export function assertConstraints({ min, max, calendarData = DEFAULT_CALENDAR_DATA }: DateConstraints): void {
+export function assertConstraints({
+  min,
+  max,
+  disabledDates,
+  calendarData = DEFAULT_CALENDAR_DATA,
+}: DateConstraints): void {
+  assertCalendarData(calendarData);
   if (min) bsToDayOffset(min, calendarData);
   if (max) bsToDayOffset(max, calendarData);
+  if (disabledDates !== undefined && typeof disabledDates !== 'function') {
+    if (!Array.isArray(disabledDates)) {
+      throw new BSCalendarError('INVALID_CONSTRAINT', 'disabledDates must be an array of BS dates or a function.');
+    }
+    for (const date of disabledDates as readonly BSDate[]) assertBSDate(date, calendarData);
+  }
   if (min && max && compareBS(min, max, calendarData) > 0)
     throw new BSCalendarError('INVALID_CONSTRAINT', 'min must be on or before max.');
 }
@@ -41,9 +54,7 @@ export function getBSMonthGrid(
   assertBSMonth(month, calendarData);
   assertConstraints(options);
   const weekStartsOn = options.weekStartsOn ?? 0;
-  if (!Number.isInteger(weekStartsOn) || weekStartsOn < 0 || weekStartsOn > 6) {
-    throw new BSCalendarError('INVALID_CONSTRAINT', 'weekStartsOn must be 0–6 (Sunday–Saturday).');
-  }
+  assertWeekday(weekStartsOn);
   const first = { ...month, day: 1 };
   const offset = bsToDayOffset(first, calendarData) - ((getBSWeekday(first, calendarData) - weekStartsOn + 7) % 7);
   return Array.from({ length: 6 }, (_, week) =>

@@ -17,8 +17,17 @@ All notable changes to this package are documented here. The format follows
 - The CommonJS React entry now starts with a real `"use client"` directive, and the
   ESM React entry no longer repeats it.
 
+- Functions that accept `calendarData` now reject malformed or inconsistent datasets
+  with `INVALID_CALENDAR_DATA` instead of returning wrong dates. JSON copies of
+  valid datasets are still accepted.
+- Invalid `disabledDates` entries now throw in `getBSMonthGrid`, `assertConstraints`
+  and `useBSCalendar`, not only in the hook.
+
 ### Added
 
+- `INVALID_OPTION` error code for unknown `locale`, `digits` and `style` values, which
+  previously failed with an untyped error or produced wrong output.
+- `assertCalendarData`, `assertLocale`, `assertDigits` and `assertWeekday` validators.
 - `PROJECTED_FROM_BS_YEAR` and `isProjectedBSYear(year)` to flag bundled years whose
   month lengths are projections.
 - Independent conversion fixtures for 1951–2030 and a documented cross-check of the

@@ -59,17 +59,26 @@ Other exports: `addBSDays`, `addBSMonths` (clamps shorter months), `compareBS`,
 `daysInBSMonth`, `getBSWeekday` (Sunday = 0), `getBSMonthGrid`, `getWeekdays`,
 `formatBSMonth`, `formatDigits`, `toDevanagari`, `toLatinDigits`, `isValidBSDate`,
 `isDateDisabled`, `bsDateKey`, `MIN_BS_DATE`, `MAX_BS_DATE`, `MIN_AD_DATE`,
-`MAX_AD_DATE`, `BS_MONTH_DAYS`, `PROJECTED_FROM_BS_YEAR`, `isProjectedBSYear`, and `locales`.
+`MAX_AD_DATE`, `BS_MONTH_DAYS`, `PROJECTED_FROM_BS_YEAR`, `isProjectedBSYear`, `locales`,
+and the validators `assertConstraints`, `assertCalendarData`, `assertLocale`, `assertDigits`
+and `assertWeekday`.
 
-Invalid dates throw `BSCalendarError extends RangeError`. Its `code` is
-`INVALID_DATE`, `OUT_OF_RANGE`, `INVALID_CONSTRAINT` (for contradictory limits),
-or `INVALID_CALENDAR_DATA` (for malformed extensions).
+Invalid input throws `BSCalendarError extends RangeError`. Its `code` is
+`INVALID_DATE`, `OUT_OF_RANGE`, `INVALID_CONSTRAINT` (contradictory limits, bad
+`disabledDates` or a week start outside 0–6), `INVALID_OPTION` (unknown `locale`,
+`digits` or `style`), or `INVALID_CALENDAR_DATA` (malformed or inconsistent calendar data).
 
 ## Extend the calendar data
 
 Add years yourself when you have verified month lengths. No package release is
 needed. `extendCalendarData` returns a new immutable dataset; bundled data and
 other calendars remain unchanged. Create it once during application setup.
+
+Every function that takes `calendarData` checks it first. A dataset made by
+`extendCalendarData`, or a `JSON.parse` copy of one (for example, sent from a
+server), is accepted. A hand-built object whose derived fields disagree with its
+month lengths is rejected with `INVALID_CALENDAR_DATA`. Checks are structural:
+they cannot tell whether month lengths match an official calendar.
 
 ```ts
 import { extendCalendarData, bsToAd, adToBs, formatBS } from '@coder-safal/bs-calendar';
