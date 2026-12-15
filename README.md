@@ -157,7 +157,9 @@ switch to an unrelated dataset with a narrower range.
 
 ## React hook
 
-Use the `/react` entry point, which includes the `"use client"` directive.
+Use the `/react` entry point, which includes the `"use client"` directive. The hook
+is tested with React 18.2 and 19, in Strict Mode, and with server rendering followed
+by hydration.
 
 ```tsx
 'use client';

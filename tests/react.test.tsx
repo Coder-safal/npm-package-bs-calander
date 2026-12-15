@@ -1,3 +1,4 @@
+import { StrictMode, useState } from 'react';
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
@@ -12,6 +13,7 @@ import {
   getBSWeekday,
   MAX_BS_DATE,
   MIN_BS_DATE,
+  type BSDate,
 } from '../src/core/index';
 
 afterEach(cleanup);
@@ -262,4 +264,73 @@ describe('headless calendar', () => {
       container.remove();
     },
   );
+
+  it('behaves the same in Strict Mode: one onChange per selection, stable navigation', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <StrictMode>
+        <Calendar onChange={onChange} />
+      </StrictMode>,
+    );
+    expect(screen.getByRole('heading').textContent).toBe('Baisakh 2082');
+    await user.click(dateCell('2082-01-05'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ year: 2082, month: 1, day: 5 });
+    expect(screen.getByTestId('selection').textContent).toBe('2082-01-05');
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByRole('heading').textContent).toBe('Jestha 2082');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole('gridcell').filter(cell => cell.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('keeps controlled state in sync under Strict Mode', async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [value, setValue] = useState<BSDate | null>(initial);
+      return <Calendar value={value} onChange={setValue} />;
+    }
+    render(
+      <StrictMode>
+        <Controlled />
+      </StrictMode>,
+    );
+    await user.click(dateCell('2082-01-09'));
+    expect(screen.getByTestId('selection').textContent).toBe('2082-01-09');
+    await user.keyboard('{ArrowRight}{Enter}');
+    expect(screen.getByTestId('selection').textContent).toBe('2082-01-10');
+  });
+
+  it('keeps state when equal calendar data arrives as a new object on each render', async () => {
+    const user = userEvent.setup();
+    const data = extendCalendarData([{ year: 2091, months: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] }]);
+    const fresh = () => JSON.parse(JSON.stringify(data)) as typeof data;
+    const { rerender } = render(<Calendar calendarData={fresh()} defaultValue={{ year: 2091, month: 1, day: 3 }} />);
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(dateCell('2091-02-07'));
+    rerender(<Calendar calendarData={fresh()} defaultValue={{ year: 2091, month: 1, day: 3 }} />);
+    expect(screen.getByRole('heading').textContent).toBe('Jestha 2091');
+    expect(screen.getByTestId('selection').textContent).toBe('2091-02-07');
+  });
+
+  it('throws typed errors for invalid options and calendar data', () => {
+    const codeOf = (options: UseBSCalendarOptions) => {
+      try {
+        renderHook(() => useBSCalendar(options));
+      } catch (error) {
+        return (error as { code?: string }).code;
+      }
+      return undefined;
+    };
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      expect(codeOf({ locale: 'fr' as never })).toBe('INVALID_OPTION');
+      expect(codeOf({ digits: 'roman' as never })).toBe('INVALID_OPTION');
+      expect(codeOf({ weekStartsOn: 9 as never })).toBe('INVALID_CONSTRAINT');
+      expect(codeOf({ disabledDates: [{ year: 2082, month: 13, day: 1 }] })).toBe('INVALID_DATE');
+      expect(codeOf({ calendarData: { minBSYear: 2000 } as never })).toBe('INVALID_CALENDAR_DATA');
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });
