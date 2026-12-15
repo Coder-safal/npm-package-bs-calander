@@ -76,16 +76,26 @@ console.log(new Intl.DateTimeFormat('en-GB', {
 Prefer exact `YYYY-MM-DD` input strings. A local `new Date(year, month, day)`
 can represent the previous UTC day; it should not be used to pass a civil date.
 
-To find today's civil date in Nepal, format it in Kathmandu first:
+To find today's civil date in Nepal, use `getTodayBS`. It reads the clock in
+`Asia/Kathmandu` (UTC+05:45) unless you pass another `timeZone` or a fixed `now`:
 
 ```ts
-import { adToBs } from '@coder-safal/bs-calendar';
+import { getTodayBS } from '@coder-safal/bs-calendar';
 
-const parts = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Kathmandu', year: 'numeric', month: '2-digit', day: '2-digit',
-}).formatToParts(new Date());
-const get = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)!.value;
-const today = adToBs(`${get('year')}-${get('month')}-${get('day')}`);
+const today = getTodayBS(); // Today's date in Nepal
+getTodayBS({ now: new Date('2025-04-24T18:15:00Z') }); // { year: 2082, month: 1, day: 12 }
+getTodayBS({ now: new Date('2025-04-24T18:15:00Z'), timeZone: 'UTC' }); // { year: 2082, month: 1, day: 11 }
+```
+
+To read a BS date typed by a person, use `parseBSDate`. It accepts `YYYY-MM-DD` or
+`YYYY/MM/DD` in Latin or Devanagari digits, and checks that the date exists:
+
+```ts
+import { parseBSDate } from '@coder-safal/bs-calendar';
+
+parseBSDate('2082-01-12'); // { year: 2082, month: 1, day: 12 }
+parseBSDate('२०८२/१/१२'); // { year: 2082, month: 1, day: 12 }
+parseBSDate('2082-12-31'); // throws BSCalendarError, code INVALID_DATE (Chaitra 2082 has 30 days)
 ```
 
 In Next.js, compute this on the server and pass the result to the client;
@@ -153,7 +163,8 @@ try {
 
 ```ts
 import {
-  addBSDays, addBSMonths, compareBS, daysInBSMonth, getBSWeekday, bsDateKey,
+  addBSDays, addBSMonths, addBSYears, differenceInBSDays, startOfBSMonth, endOfBSMonth,
+  compareBS, daysInBSMonth, getBSWeekday, bsDateKey,
   bsToDayOffset, dayOffsetToBS, MIN_BS_DATE, MAX_BS_DATE,
   MIN_AD_DATE, MAX_AD_DATE, SUPPORTED_DAYS,
 } from '@coder-safal/bs-calendar';
@@ -162,6 +173,11 @@ const date = { year: 2082, month: 1, day: 1 };
 addBSDays(date, 7);                  // { year: 2082, month: 1, day: 8 }
 addBSMonths(date, 1);                // { year: 2082, month: 2, day: 1 }
 addBSDays(date, -1);                 // { year: 2081, month: 12, day: 31 }
+addBSYears(date, 1);                 // { year: 2083, month: 1, day: 1 }
+addBSYears({ year: 2081, month: 2, day: 32 }, 1); // { year: 2082, month: 2, day: 31 } (clamped)
+differenceInBSDays(addBSDays(date, 30), date); // 30
+startOfBSMonth({ year: 2082, month: 1, day: 20 }); // { year: 2082, month: 1, day: 1 }
+endOfBSMonth({ year: 2082, month: 1, day: 20 });   // { year: 2082, month: 1, day: 31 }
 daysInBSMonth(2082, 1);              // 31
 getBSWeekday(date);                  // 1 (Sunday=0, Monday=1, …, Saturday=6)
 compareBS(date, addBSDays(date, 1));  // -1
@@ -173,7 +189,7 @@ console.log(MIN_AD_DATE, MAX_AD_DATE); // 1943-04-14 … 2034-04-13
 console.log(SUPPORTED_DAYS);          // 33238
 ```
 
-Moving by months clamps a day that doesn't exist in the destination month.
+Moving by months or years clamps a day that doesn't exist in the destination month.
 Moving outside the chosen dataset throws; dates never wrap to an unrelated year.
 
 ## 6. Generate a month grid without React
@@ -413,8 +429,8 @@ export default function Page() {
 }
 ```
 
-The hook does not read the clock. To use real today, compute its Kathmandu civil
-date on the server with section 2, and pass the resulting object to the client.
+The hook does not read the clock. To use real today, call `getTodayBS()` in the
+server component (section 2) and pass the resulting object to the client.
 Custom `CalendarData` is serializable and can also be passed as a prop; server
 and client must use the same data.
 

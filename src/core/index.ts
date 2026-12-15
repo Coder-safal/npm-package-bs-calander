@@ -6,3 +6,4 @@ export * from './convert';
 export * from './format';
 export * from './calendar';
 export * from './options';
+export * from './arithmetic';
