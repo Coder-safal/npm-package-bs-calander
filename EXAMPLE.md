@@ -21,7 +21,7 @@ explicitly pass custom data.
 
 ## 1. Install and run
 
-For an existing React application, use either package manager:
+For an existing React application, use any of these package managers:
 
 ```sh
 npm install @coder-safal/bs-calendar
@@ -31,10 +31,14 @@ npm install @coder-safal/bs-calendar
 pnpm add @coder-safal/bs-calendar
 ```
 
-React and React DOM **18.2+ or 19** are required peers. This package is currently
-built locally; registry commands become usable after publication. To practice
-before publishing, run the examples in this repository or install its local
-tarball in another React app.
+```sh
+yarn add @coder-safal/bs-calendar
+```
+
+React and React DOM **18.2+ or 19** are required peers. Version 0.1.0 is on npm.
+Features listed under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) are only in this
+repository until the next release; to try them, run the examples here or install
+a local tarball in another React app.
 
 From this repository, choose one column of commands for your checkout:
 
@@ -50,8 +54,9 @@ From this repository, choose one column of commands for your checkout:
 
 Use Node **22.12+** for development. The library output targets Node 20+.
 For a separate practice app, run `npm pack` or `pnpm pack` here, then use
-`npm install /absolute/path/coder-safal-bs-calendar-0.1.0.tgz` or
-`pnpm add /absolute/path/coder-safal-bs-calendar-0.1.0.tgz` in that app.
+`npm install /absolute/path/coder-safal-bs-calendar-0.1.0.tgz`,
+`pnpm add /absolute/path/coder-safal-bs-calendar-0.1.0.tgz` or
+`yarn add /absolute/path/coder-safal-bs-calendar-0.1.0.tgz` in that app.
 
 ## 2. Convert BS and AD dates
 
