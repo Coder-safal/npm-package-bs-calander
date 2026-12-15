@@ -63,14 +63,16 @@ export function useBSCalendar(options: UseBSCalendarOptions = {}) {
   const nodes = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef(false);
   const selectedKey = selected ? bsDateKey(selected, calendarData) : null;
-  const lastSelectedKey = useRef(selectedKey);
-  // Reflect external controlled selection changes, without overriding initialMonth on mount.
-  useEffect(() => {
-    if (selectedKey !== lastSelectedKey.current) {
-      lastSelectedKey.current = selectedKey;
-      if (selected) { setMonthState(clamp(selected)); setFocusedDate(clamp(selected)); }
+  // Follow external controlled selection changes during render (no extra effect pass),
+  // without overriding initialMonth on mount.
+  const [lastSelectedKey, setLastSelectedKey] = useState(selectedKey);
+  if (selectedKey !== lastSelectedKey) {
+    setLastSelectedKey(selectedKey);
+    if (selected) {
+      setMonthState(clamp(selected));
+      setFocusedDate(clamp(selected));
     }
-  }, [selectedKey, options.min?.year, options.min?.month, options.min?.day, options.max?.year, options.max?.month, options.max?.day]);
+  }
 
   const focusTarget = sameMonth(focusedDate, visibleMonth) ? clamp(focusedDate) : clamp({ ...visibleMonth, day: 1 });
   const focusKey = bsDateKey(focusTarget, calendarData);
